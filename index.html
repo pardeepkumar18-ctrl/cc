@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect | Student Grievance Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden-section {
+            display: none;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="router('home')">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <span class="font-bold text-xl tracking-tight text-brand-900">CampusConnect</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="nav-guest" class="flex gap-3">
+                        <button onclick="router('login')" class="text-gray-600 hover:text-brand-600 font-medium px-3 py-2 transition">Login</button>
+                        <button onclick="router('register')" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition shadow-sm shadow-brand-200">Get Started</button>
+                    </div>
+                    <div id="nav-user" class="hidden flex items-center gap-4">
+                        <span class="text-sm text-gray-600 hidden md:block">Welcome, <span id="user-name-display" class="font-semibold text-brand-700">Student</span></span>
+                        <button onclick="logout()" class="text-gray-500 hover:text-red-600 transition" title="Logout">
+                            <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-1 relative overflow-y-auto w-full" id="main-container">
+        
+        <!-- SECTION: LANDING PAGE -->
+        <section id="home" class="fade-in min-h-full flex flex-col items-center justify-center text-center px-4 bg-gradient-to-b from-blue-50 to-white">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <div class="inline-block px-4 py-1.5 bg-brand-100 text-brand-700 rounded-full text-sm font-semibold mb-2">
+                    Official Grievance Redressal Portal
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                    Make Your Voice Heard <br>
+                    <span class="text-brand-600">Improve Our Campus</span>
+                </h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    A secure, transparent, and efficient way for students to report issues regarding academics, infrastructure, ragging, or sanitation. We are listening.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+                    <button onclick="router('register')" class="px-8 py-3.5 bg-brand-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-brand-500/30 hover:bg-brand-700 hover:-translate-y-1 transition transform">
+                        File a Complaint
+                    </button>
+                    <button onclick="router('login')" class="px-8 py-3.5 bg-white text-gray-700 border border-gray-200 rounded-xl font-bold text-lg hover:bg-gray-50 hover:border-gray-300 transition">
+                        Check Status
+                    </button>
+                </div>
+                
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900">100% Anonymous Option</h3>
+                        <p class="text-sm text-gray-500 mt-2">Report sensitive issues without revealing your identity if you choose.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900">Fast Resolution</h3>
+                        <p class="text-sm text-gray-500 mt-2">Complaints are routed directly to the specific department head.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-900">Live Tracking</h3>
+                        <p class="text-sm text-gray-500 mt-2">Monitor the status of your complaint from submission to closure.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: LOGIN -->
+        <section id="login" class="hidden-section fade-in h-full flex items-center justify-center px-4 bg-gray-50">
+            <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-gray-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+                    <p class="text-gray-500 mt-2">Please sign in to your student account</p>
+                </div>
+                <form onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Student Email</label>
+                        <input type="email" required placeholder="student@college.edu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 text-white font-bold py-2.5 rounded-lg hover:bg-brand-700 transition shadow-md">Sign In</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    Don't have an account? <a href="#" onclick="router('register')" class="text-brand-600 hover:underline font-medium">Register here</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: REGISTER -->
+        <section id="register" class="hidden-section fade-in h-full flex items-center justify-center px-4 bg-gray-50">
+            <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-xl border border-gray-100 my-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">Create Account</h2>
+                    <p class="text-gray-500 mt-2">Register to start filing complaints</p>
+                </div>
+                <form onsubmit="handleRegister(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                            <input type="text" id="reg-firstname" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                            <input type="text" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">College Roll No</label>
+                        <input type="text" required placeholder="Ex: 2023-CS-001" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Student Email</label>
+                        <input type="email" required placeholder="student@college.edu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-brand-500 focus:border-brand-500 outline-none">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" required class="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500">
+                        <label class="ml-2 text-sm text-gray-600">I agree to the <a href="#" class="text-brand-600">terms & policy</a></label>
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 text-white font-bold py-2.5 rounded-lg hover:bg-brand-700 transition shadow-md">Register</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    Already registered? <a href="#" onclick="router('login')" class="text-brand-600 hover:underline font-medium">Login here</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: DASHBOARD -->
+        <section id="dashboard" class="hidden-section fade-in min-h-full bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <!-- Sidebar -->
+                    <div class="lg:col-span-1 space-y-4">
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center">
+                            <div class="w-20 h-20 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 text-2xl font-bold mx-auto mb-4">
+                                <span id="avatar-initials">JD</span>
+                            </div>
+                            <h3 class="font-bold text-gray-900 text-lg" id="dashboard-name">John Doe</h3>
+                            <p class="text-sm text-gray-500">Computer Science Dept</p>
+                            <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 gap-2 text-center">
+                                <div>
+                                    <span class="block text-xl font-bold text-gray-900" id="stats-total">0</span>
+                                    <span class="text-xs text-gray-500 uppercase tracking-wide">Total</span>
+                                </div>
+                                <div>
+                                    <span class="block text-xl font-bold text-green-600" id="stats-resolved">0</span>
+                                    <span class="text-xs text-gray-500 uppercase tracking-wide">Solved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                            <nav class="flex flex-col">
+                                <button onclick="switchDashTab('new-complaint')" id="btn-new-complaint" class="dash-nav-btn active text-left px-6 py-4 font-medium text-brand-600 bg-brand-50 border-l-4 border-brand-600 transition hover:bg-gray-50">
+                                    <i class="fa-solid fa-pen-to-square w-6"></i> New Complaint
+                                </button>
+                                <button onclick="switchDashTab('history')" id="btn-history" class="dash-nav-btn text-left px-6 py-4 font-medium text-gray-600 border-l-4 border-transparent transition hover:bg-gray-50 hover:text-gray-900">
+                                    <i class="fa-solid fa-clock-rotate-left w-6"></i> My Complaints
+                                </button>
+                                <button class="dash-nav-btn text-left px-6 py-4 font-medium text-gray-600 border-l-4 border-transparent transition hover:bg-gray-50 hover:text-gray-900">
+                                    <i class="fa-solid fa-user-gear w-6"></i> Profile Settings
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="lg:col-span-3">
+                        
+                        <!-- TAB: NEW COMPLAINT -->
+                        <div id="tab-new-complaint" class="dash-tab">
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
+                                <div class="mb-6 border-b border-gray-100 pb-4">
+                                    <h2 class="text-2xl font-bold text-gray-900">Submit a Complaint</h2>
+                                    <p class="text-gray-500">Fill out the form below to report an issue.</p>
+                                </div>
+                                <form onsubmit="handleSubmitComplaint(event)" class="space-y-6">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+                                            <select id="comp-category" required class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                                                <option value="" disabled selected>Select Category</option>
+                                                <option value="Academic">Academic / Grades</option>
+                                                <option value="Infrastructure">Infrastructure / Furniture</option>
+                                                <option value="Hostel">Hostel & Accommodation</option>
+                                                <option value="Sanitation">Cleanliness & Sanitation</option>
+                                                <option value="Ragging">Ragging / Harassment</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-gray-700 mb-2">Subject</label>
+                                            <input type="text" id="comp-subject" required placeholder="Brief summary of issue" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-semibold text-gray-700 mb-2">Detailed Description</label>
+                                        <textarea id="comp-desc" required rows="5" placeholder="Please describe the incident, location, and specific details..." class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"></textarea>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-lg border border-yellow-100">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" id="comp-anon" class="w-5 h-5 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500">
+                                            <label for="comp-anon" class="ml-3 text-sm font-medium text-gray-800">Submit Anonymously</label>
+                                        </div>
+                                        <span class="text-xs text-yellow-700 hidden sm:inline"><i class="fa-solid fa-circle-info mr-1"></i> Your name will be hidden from admin view.</span>
+                                    </div>
+
+                                    <div class="pt-2">
+                                        <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700 shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-paper-plane"></i> Submit Complaint
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- TAB: HISTORY -->
+                        <div id="tab-history" class="dash-tab hidden">
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                                    <h2 class="text-xl font-bold text-gray-900">Complaint History</h2>
+                                    <div class="text-sm text-gray-500">Showing all records</div>
+                                </div>
+                                
+                                <div id="complaints-list" class="divide-y divide-gray-100">
+                                    <!-- Dynamic content will load here -->
+                                    <div class="p-12 text-center text-gray-400">
+                                        <i class="fa-solid fa-inbox text-4xl mb-3"></i>
+                                        <p>No complaints found yet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-green-400"></i>
+            <span id="toast-message">Operation successful</span>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STORE (SIMULATED DATABASE) ---
+        let currentUser = null;
+        let complaints = [
+            {
+                id: 101,
+                category: 'Infrastructure',
+                subject: 'Broken Projector in Lab 3',
+                description: 'The projector has been flickering and turning off randomly during lectures.',
+                date: '2023-10-25',
+                status: 'Resolved',
+                anonymous: false
+            },
+            {
+                id: 102,
+                category: 'Sanitation',
+                subject: 'Water Cooler on 2nd Floor',
+                description: 'The water cooler is leaking and creating a mess in the hallway.',
+                date: '2023-11-02',
+                status: 'Pending',
+                anonymous: true
+            }
+        ];
+
+        // --- NAVIGATION ROUTER ---
+        function router(pageId) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(sec => {
+                sec.classList.add('hidden-section');
+            });
+            
+            // Show target section
+            document.getElementById(pageId).classList.remove('hidden-section');
+
+            // Scroll to top
+            document.getElementById('main-container').scrollTop = 0;
+
+            // Update Auth State on UI
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const guestNav = document.getElementById('nav-guest');
+            const userNav = document.getElementById('nav-user');
+            
+            if (currentUser) {
+                guestNav.classList.add('hidden');
+                userNav.classList.remove('hidden');
+                userNav.classList.add('flex');
+                document.getElementById('user-name-display').innerText = currentUser.name;
+                
+                // Update Dashboard Profile
+                document.getElementById('dashboard-name').innerText = currentUser.name;
+                document.getElementById('avatar-initials').innerText = currentUser.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+                
+                renderComplaints();
+            } else {
+                guestNav.classList.remove('hidden');
+                userNav.classList.add('hidden');
+                userNav.classList.remove('flex');
+            }
+        }
+
+        function switchDashTab(tabName) {
+            // Reset Sidebar styles
+            document.querySelectorAll('.dash-nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand-600', 'bg-brand-50', 'border-brand-600');
+                btn.classList.add('text-gray-600', 'border-transparent');
+            });
+
+            // Set Active Sidebar Style
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.add('text-brand-600', 'bg-brand-50', 'border-brand-600');
+            activeBtn.classList.remove('text-gray-600', 'border-transparent');
+
+            // Toggle Content
+            document.querySelectorAll('.dash-tab').forEach(tab => tab.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        }
+
+        // --- AUTH LOGIC ---
+        function handleLogin(e) {
+            e.preventDefault();
+            // Simulate API call
+            setTimeout(() => {
+                currentUser = {
+                    name: "Alex Morgan",
+                    email: "alex@college.edu",
+                    id: "ST-2024-099"
+                };
+                showToast("Logged in successfully!");
+                router('dashboard');
+            }, 800);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const fname = document.getElementById('reg-firstname').value;
+            // Simulate API call
+            setTimeout(() => {
+                showToast("Account created! Please login.");
+                router('login');
+                e.target.reset();
+            }, 800);
+        }
+
+        function logout() {
+            currentUser = null;
+            showToast("Logged out successfully");
+            router('home');
+        }
+
+        // --- COMPLAINT LOGIC ---
+        function handleSubmitComplaint(e) {
+            e.preventDefault();
+
+            const category = document.getElementById('comp-category').value;
+            const subject = document.getElementById('comp-subject').value;
+            const desc = document.getElementById('comp-desc').value;
+            const isAnon = document.getElementById('comp-anon').checked;
+
+            const newComplaint = {
+                id: Math.floor(Math.random() * 9000) + 1000,
+                category: category,
+                subject: subject,
+                description: desc,
+                date: new Date().toISOString().split('T')[0],
+                status: 'Pending',
+                anonymous: isAnon
+            };
+
+            // Simulate Network Delay
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                complaints.unshift(newComplaint); // Add to top of list
+                e.target.reset();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                renderComplaints();
+                showToast("Complaint submitted successfully!");
+                switchDashTab('history');
+            }, 1000);
+        }
+
+        function renderComplaints() {
+            const container = document.getElementById('complaints-list');
+            const totalEl = document.getElementById('stats-total');
+            const resolvedEl = document.getElementById('stats-resolved');
+
+            if(complaints.length === 0) {
+                container.innerHTML = `
+                    <div class="p-12 text-center text-gray-400">
+                        <i class="fa-solid fa-inbox text-4xl mb-3"></i>
+                        <p>No complaints found yet.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            let resolvedCount = 0;
+
+            complaints.forEach(c => {
+                if(c.status === 'Resolved') resolvedCount++;
+
+                let statusClass = c.status === 'Resolved' 
+                    ? 'bg-green-100 text-green-700 border-green-200' 
+                    : 'bg-yellow-100 text-yellow-700 border-yellow-200';
+                
+                let iconClass = 'fa-circle-question';
+                if(c.category === 'Academic') iconClass = 'fa-book';
+                else if(c.category === 'Infrastructure') iconClass = 'fa-building';
+                else if(c.category === 'Sanitation') iconClass = 'fa-broom';
+                else if(c.category === 'Hostel') iconClass = 'fa-bed';
+
+                html += `
+                <div class="p-6 hover:bg-gray-50 transition block">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+                                <i class="fa-solid ${iconClass} text-sm"></i>
+                            </span>
+                            <div>
+                                <h4 class="text-base font-bold text-gray-900">${c.subject}</h4>
+                                <div class="text-xs text-gray-500 flex items-center gap-2">
+                                    <span>#${c.id}</span>
+                                    <span>•</span>
+                                    <span>${c.date}</span>
+                                    <span>•</span>
+                                    <span>${c.category}</span>
+                                    ${c.anonymous ? '<span class="text-xs bg-gray-200 px-1.5 py-0.5 rounded text-gray-600">Anon</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full border ${statusClass}">
+                            ${c.status}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-600 ml-11 line-clamp-2">${c.description}</p>
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            totalEl.innerText = complaints.length;
+            resolvedEl.innerText = resolvedCount;
+        }
+
+        // --- UTILS ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize
+        router('home');
+
+    </script>
+</body>
+</html>
